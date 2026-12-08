@@ -13,7 +13,6 @@ namespace Herfa_back.Data
         {
             if (await context.Categories.AnyAsync() || await context.Users.AnyAsync())
             {
-                // Database is already seeded
                 return;
             }
 

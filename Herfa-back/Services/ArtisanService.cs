@@ -41,7 +41,7 @@ namespace Herfa_back.Services
             var artisan = await _Repo.GetByIdAsync(id);
             if (artisan == null) return null;
 
-            return new ArtisanDto   // Model → DTO هنا
+            return new ArtisanDto   
             {
                 Id = artisan.Id,
                 UserId = artisan.UserId,
@@ -62,33 +62,26 @@ namespace Herfa_back.Services
             if (exists)
                 throw new InvalidOperationException("National ID already exists.");
 
-            // Save the image file and get the path
             string? dbImagePath = null;
             if(dto.ImageFile != null && dto.ImageFile.Length > 0)
             {
-                //1- Save the image file to the images folder in wwwroot and get the relative path
                 string uploadsFolder = Path.Combine(_webHostEnvironment.WebRootPath, "images");
-                // Ensure the uploads folder exists
                 if (!Directory.Exists(uploadsFolder))
                 {
                     Directory.CreateDirectory(uploadsFolder);
                 }
 
-                // 2. توليد اسم فريد للصورة عشان لو حرفيين رفعوا صورتين بنفس الاسم ميمسحوش بعض
                 string uniqueFileName = Guid.NewGuid().ToString() + "_" + dto.ImageFile.FileName;
 
-                //3- حفظ الصورة في المجلد
                 string filePath = Path.Combine(uploadsFolder, uniqueFileName);
-                //4- حفظ الصورة في المجلد
                 using (var fileStream = new FileStream(filePath, FileMode.Create))
                 {
                     await dto.ImageFile.CopyToAsync(fileStream);
                 }
 
-                dbImagePath = Path.Combine("images", uniqueFileName); // Save the relative path to the database
+                dbImagePath = Path.Combine("images", uniqueFileName); 
             }
-            // 5- إنشاء نموذج الحرفي الجديد
-            var artisan = new ArtisanProfile   //  DTO → Model هنا
+            var artisan = new ArtisanProfile   
             {
                 UserId = dto.UserId,
                 CategoryId = dto.CategoryId,
@@ -101,7 +94,6 @@ namespace Herfa_back.Services
             await _Repo.AddAsync(artisan);
         }
 
-        // غيّر الصورة الشخصية
         public async Task UpdateProfileImageAsync(int id, IFormFile imageFile)
         {
             var artisan = await _Repo.GetByIdAsync(id);
@@ -111,7 +103,6 @@ namespace Herfa_back.Services
             if (imageFile == null || imageFile.Length == 0)
                 throw new InvalidOperationException("Please select an image file.");
 
-            // حذف الصورة القديمة لو موجودة
             if (!string.IsNullOrEmpty(artisan.ImagePath))
             {
                 var oldImagePath = Path.Combine(_webHostEnvironment.WebRootPath, artisan.ImagePath);
@@ -121,7 +112,6 @@ namespace Herfa_back.Services
                 }
             }
 
-            // حفظ الصورة الجديدة
             string uploadsFolder = Path.Combine(_webHostEnvironment.WebRootPath, "images");
             if (!Directory.Exists(uploadsFolder))
             {
@@ -136,12 +126,10 @@ namespace Herfa_back.Services
                 await imageFile.CopyToAsync(fileStream);
             }
 
-            // تحديث المسار في الداتابيز
             artisan.ImagePath = Path.Combine("images", uniqueFileName);
             await _Repo.UpdateAsync(artisan);
         }
 
-        // عدّل Profile
         public async Task<bool> UpdateProfileAsync(int id, UpdateArtisanProfileDto dto)
         {
             var artisan = await _Repo.GetByIdAsync(id);
@@ -155,14 +143,12 @@ namespace Herfa_back.Services
             return true;
         }
 
-        // تحقق من حرفي
         public async Task<bool> VerifyAsync(int id)
         {
             return await _Repo.VerifyAsync(id);
         }
 
 
-        // فلترة بالتصنيف
         public async Task<List<ArtisanDto>> GetByCategoryAsync(int categoryId)
         {
             var artisans = await _Repo.getByCategory(categoryId);
@@ -181,7 +167,6 @@ namespace Herfa_back.Services
             }).ToList();
         }
 
-        // فلترة بالمدينة
         public async Task<List<ArtisanDto>> GetByCityAsync(string city)
         {
             var artisans = await _Repo.getByCity(city);
@@ -201,13 +186,11 @@ namespace Herfa_back.Services
         }
 
 
-        // تفعيل/تعطيل الإتاحة
         public async Task<bool> ToggleAvailabilityAsync(int artisanId)
         {
             return await _Repo.ToggleAvailabilityAsync(artisanId);
         }
 
-        // إعادة حساب التقييم
         public async Task RecalculateRatingAsync(int artisanId)
         {
             await _Repo.RecalculateRatingAsync(artisanId);

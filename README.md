@@ -7,12 +7,12 @@
 
 ## 📦 محتويات المستودع (Repository)
 
-| المجلد | الوصف |
-|---|---|
-| `Herfa-Next/` | الواجهة الأمامية — Next.js 15 + React 19 + Tailwind + DaisyUI |
-| `Herfa-back/` | الواجهة الخلفية — ASP.NET Core 8 Web API + Entity Framework + SignalR |
-| `docker-webapp/` | تطبيق الويب البسيط + Dockerfile المطلوب في المهمة |
-| `k8s/` | ملفات Kubernetes: Deployment (3 Replicas) + Service |
+| المجلد           | الوصف                                                                 |
+| ---------------- | --------------------------------------------------------------------- |
+| `Herfa-Next/`    | الواجهة الأمامية — Next.js 15 + React 19 + Tailwind + DaisyUI         |
+| `Herfa-back/`    | الواجهة الخلفية — ASP.NET Core 8 Web API + Entity Framework + SignalR |
+| `docker-webapp/` | تطبيق الويب البسيط + Dockerfile المطلوب في المهمة                     |
+| `k8s/`           | ملفات Kubernetes: Deployment (3 Replicas) + Service                   |
 
 ---
 
@@ -123,12 +123,12 @@ npm run dev
 
 ## 👥 تقسيم الشغل بين 4 أعضاء
 
-| العضو | المهمة |
-|---|---|
-| **عضو 1** | تطوير الـ Web Application البسيط وكتابة ملف `Dockerfile` |
+| العضو     | المهمة                                                           |
+| --------- | ---------------------------------------------------------------- |
+| **عضو 1** | تطوير الـ Web Application البسيط وكتابة ملف `Dockerfile`         |
 | **عضو 2** | بناء الصورة (Build) وتشغيلها والتحقق منها + الرفع على Docker Hub |
-| **عضو 3** | كتابة ملف `k8s/deployment.yaml` وتشغيل الـ 3 Pods والتحقق منها |
-| **عضو 4** | تجهيز المستودع على GitHub وكتابة التوثيق (README + تقرير Word) |
+| **عضو 3** | كتابة ملف `k8s/deployment.yaml` وتشغيل الـ 3 Pods والتحقق منها   |
+| **عضو 4** | تجهيز المستودع على GitHub وكتابة التوثيق (README + تقرير Word)   |
 
 ---
 

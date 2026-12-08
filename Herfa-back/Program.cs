@@ -31,37 +31,29 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 // ==================== REPOSITORIES & SERVICES ====================
 
-// --- Core & Authentication ---
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddSingleton<JwtHelper>();
 
-// --- Review ---
 builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
 builder.Services.AddScoped<IReviewService, ReviewService>();
 
-// --- Client ---
 builder.Services.AddScoped<IClientService, ClientService>();
 
-// --- Artisan,Category & File (Mohamed Samy) ---
 builder.Services.AddScoped<IArtisanRepository, ArtisanRepository>();
 builder.Services.AddScoped<IArtisanService, ArtisanService>();
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IFileService, FileService>();
-// --- Service Request & Offer (Dai) ---
 builder.Services.AddScoped<IServiceRequestRepository, ServiceRequestRepository>();
 builder.Services.AddScoped<IServiceRequestService, ServiceRequestService>();
 builder.Services.AddScoped<IServiceOfferRepository, ServiceOfferRepository>();
 builder.Services.AddScoped<IServiceOfferService, ServiceOfferService>();
-// --- Job (Abdelhameed) ---
 builder.Services.AddScoped<IJobRepository, JobRepository>();
 builder.Services.AddScoped<IJobService, JobService>();
-// --- Notification ---
 builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 
-// SignalR
 builder.Services.AddSignalR();
 
 // ================= JWT AUTH =================
@@ -100,7 +92,6 @@ builder.Services.AddAuthentication(options =>
                 )
         };
     
-    // SignalR JWT Support
     options.Events = new JwtBearerEvents
     {
         OnMessageReceived = context =>
@@ -116,13 +107,10 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
-// ================= AUTHORIZATION =================
 builder.Services.AddAuthorization();
 
-// ================= CONTROLLERS =================
 builder.Services.AddControllers();
 
-// ================= SWAGGER =================
 builder.Services.AddEndpointsApiExplorer();
 
 builder.Services.AddSwaggerGen(options =>
@@ -135,7 +123,6 @@ builder.Services.AddSwaggerGen(options =>
             Description = "Authentication API with JWT"
         });
 
-    // JWT Swagger Auth
     options.AddSecurityDefinition("Bearer",
         new OpenApiSecurityScheme
         {
@@ -172,7 +159,6 @@ builder.Services.AddSwaggerGen(options =>
         });
 });
 
-// ================= CORS =================
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAll",
@@ -191,7 +177,6 @@ builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 var app = builder.Build();
 
 
-// ================= DATA SEEDING =================
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
@@ -207,7 +192,6 @@ using (var scope = app.Services.CreateScope())
     }
 }
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -215,22 +199,18 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-// ================= MIDDLEWARE =================
 app.UseHttpsRedirection();
 
 app.UseCors("AllowAll");
 
-app.UseStaticFiles(); // بيسمح بقراءة الملفات من فولدر wwwroot
-
+app.UseStaticFiles(); 
 app.UseAuthentication();
 
 app.UseMiddleware<TokenBlacklistMiddleware>();
 
 app.UseAuthorization();
 
-// ================= MAP CONTROLLERS =================
 app.MapControllers();
 app.MapHub<NotificationHub>("/hubs/notifications");
 
-// ================= RUN =================
 app.Run();

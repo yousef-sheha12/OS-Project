@@ -70,5 +70,5 @@ spec:
   ports:
     - name: http
       protocol: TCP
-      port: 80        # المنفذ الخارجي
-      targetPort: 80  # المنفذ جوه الـ Container
+      port: 80 # المنفذ الخارجي
+      targetPort: 80 # المنفذ جوه الـ Container

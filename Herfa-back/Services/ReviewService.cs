@@ -53,12 +53,11 @@ namespace Herfa_back.Services
                 using var tx = await _context.Database.BeginTransactionAsync();
                 try
                 {
-                    // 1. Create Review
                     var review = new Review
                     {
                         JobId = jobId,
                         ClientId = clientUserId,
-                        ArtisanId = job.ArtisanId, // Ensure this points to ArtisanProfile.Id
+                        ArtisanId = job.ArtisanId, 
                         Rating = dto.Rating,
                         Comment = dto.Comment,
                         CreatedAt = DateTime.UtcNow,
@@ -67,22 +66,16 @@ namespace Herfa_back.Services
 
                     await _reviewRepository.AddAsync(review);
 
-                    // 2. Update ArtisanProfile incrementally
                     var artisan = await _artisanRepository.GetByIdAsync(job.ArtisanId);
                     if (artisan != null)
                     {
                         var newRating = (artisan.Rating * artisan.TotalReviews + dto.Rating) / (artisan.TotalReviews + 1);
                         artisan.TotalReviews += 1;
                         artisan.Rating = newRating;
-                        // Note: UpdateAsync inside ArtisanRepository might call SaveChanges,
-                        // we want to avoid that to let the explicit transaction handle it,
-                        // but EF tracks the artisan entity so modifying it is enough,
-                        // and we will call _context.SaveChangesAsync() next.
                     }
 
-                    // 3. Create Notification and Push
                     await _notificationService.SendAsync(
-                        userId: artisan?.UserId ?? 0, // Using UserId from ArtisanProfile
+                        userId: artisan?.UserId ?? 0,
                         title: "New Review Received",
                         message: $"You received a {dto.Rating}-star review for job #{jobId}.",
                         type: NotificationType.NewReview,
@@ -97,7 +90,7 @@ namespace Herfa_back.Services
                         Id = review.Id,
                         JobId = review.JobId,
                         ClientId = review.ClientId,
-                        ClientName = "", // Will be populated in controller or via Include if needed
+                        ClientName = "", 
                         ArtisanId = review.ArtisanId,
                         Rating = review.Rating,
                         Comment = review.Comment,

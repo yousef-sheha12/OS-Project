@@ -8,7 +8,7 @@ namespace Herfa_back.Controllers
 {
     [ApiController]
     [Route("api/jobs/{jobId}/review")]
-    [Authorize] // Client role should probably be enforced here, but we check role in claims or just the client id match in service
+    [Authorize]
     public class ReviewsController : ControllerBase
     {
         private readonly IReviewService _reviewService;
