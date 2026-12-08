@@ -1,20 +1,21 @@
 # ============================================================
-# Deployment YAML — Herfa Web App (OS-2 Project)
-# 3 Replicas = 3 Pods، كل Pod فيه Container بيستخدم الصورة
-# herfa-web من Docker Hub
+# Kubernetes Deployment — Herfa (OS-2 Project)
+# Frontend (Next.js) + Backend (ASP.NET Core 8)
+# كل واحد منهم ليه 3 Replicas = 3 Pods
 # ============================================================
+
+# -------------------- FRONTEND --------------------
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: herfa-web-deployment
+  name: herfa-frontend-deployment
   labels:
-    app: herfa-web
+    app: herfa-frontend
 spec:
-  # ---- المطلوب في التاسك: 3 Replicas ----
   replicas: 3
   selector:
     matchLabels:
-      app: herfa-web
+      app: herfa-frontend
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -23,52 +24,122 @@ spec:
   template:
     metadata:
       labels:
-        app: herfa-web
+        app: herfa-frontend
     spec:
       containers:
-        - name: herfa-web
-          # الصورة اللي اتعملها Push على Docker Hub
-          # https://hub.docker.com/r/yousef1224/herfa-web
-          image: yousef1224/herfa-web:1.0
+        - name: herfa-frontend
+          # https://hub.docker.com/r/yousef1224/herfa-frontend
+          image: yousef1224/herfa-frontend:1.0
           imagePullPolicy: Always
           ports:
-            - containerPort: 80
+            - containerPort: 3000
               protocol: TCP
+          env:
+            - name: PORT
+              value: "3000"
+            - name: HOSTNAME
+              value: "0.0.0.0"
           resources:
             requests:
-              cpu: "50m"
-              memory: "64Mi"
-            limits:
-              cpu: "200m"
+              cpu: "100m"
               memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
           readinessProbe:
             httpGet:
               path: /
-              port: 80
-            initialDelaySeconds: 3
+              port: 3000
+            initialDelaySeconds: 10
             periodSeconds: 5
           livenessProbe:
             httpGet:
               path: /
-              port: 80
-            initialDelaySeconds: 10
+              port: 3000
+            initialDelaySeconds: 20
             periodSeconds: 10
 ---
-# ============================================================
-# Service — يوصل الـ Traffic لـ الـ 3 Pods
-# ============================================================
 apiVersion: v1
 kind: Service
 metadata:
-  name: herfa-web-service
+  name: herfa-frontend-service
   labels:
-    app: herfa-web
+    app: herfa-frontend
 spec:
   type: LoadBalancer
   selector:
-    app: herfa-web
+    app: herfa-frontend
   ports:
     - name: http
       protocol: TCP
-      port: 80 # المنفذ الخارجي
-      targetPort: 80 # المنفذ جوه الـ Container
+      port: 3000
+      targetPort: 3000
+---
+# -------------------- BACKEND --------------------
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: herfa-backend-deployment
+  labels:
+    app: herfa-backend
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: herfa-backend
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: herfa-backend
+    spec:
+      containers:
+        - name: herfa-backend
+          # https://hub.docker.com/r/yousef1224/herfa-backend
+          image: yousef1224/herfa-backend:1.0
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              protocol: TCP
+          env:
+            - name: ASPNETCORE_URLS
+              value: "http://+:8080"
+            - name: ASPNETCORE_ENVIRONMENT
+              value: "Production"
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          readinessProbe:
+            tcpSocket:
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 15
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: herfa-backend-service
+  labels:
+    app: herfa-backend
+spec:
+  type: LoadBalancer
+  selector:
+    app: herfa-backend
+  ports:
+    - name: http
+      protocol: TCP
+      port: 8080
+      targetPort: 8080

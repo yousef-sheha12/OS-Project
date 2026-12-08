@@ -1,0 +1,11 @@
+# Dockerignore — Herfa Backend
+bin/
+obj/
+publish/
+.vs/
+.git/
+*.user
+*.md
+Dockerfile
+.dockerignore
+appsettings.Development.json
