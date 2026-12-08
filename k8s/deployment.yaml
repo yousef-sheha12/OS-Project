@@ -1,9 +1,3 @@
-# ============================================================
-# Kubernetes Deployment — Herfa (OS-2 Project)
-# Frontend (Next.js) + Backend (ASP.NET Core 8)
-# كل واحد منهم ليه 3 Replicas = 3 Pods
-# ============================================================
-
 # -------------------- FRONTEND --------------------
 apiVersion: apps/v1
 kind: Deployment
