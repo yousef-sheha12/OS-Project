@@ -1,0 +1,74 @@
+# ============================================================
+# Deployment YAML — Herfa Web App (OS-2 Project)
+# 3 Replicas = 3 Pods، كل Pod فيه Container بيستخدم الصورة
+# herfa-web من Docker Hub
+# ============================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: herfa-web-deployment
+  labels:
+    app: herfa-web
+spec:
+  # ---- المطلوب في التاسك: 3 Replicas ----
+  replicas: 3
+  selector:
+    matchLabels:
+      app: herfa-web
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: herfa-web
+    spec:
+      containers:
+        - name: herfa-web
+          # الصورة اللي اتعملها Push على Docker Hub
+          # https://hub.docker.com/r/yousef1224/herfa-web
+          image: yousef1224/herfa-web:1.0
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 80
+              protocol: TCP
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "200m"
+              memory: "128Mi"
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 10
+            periodSeconds: 10
+---
+# ============================================================
+# Service — يوصل الـ Traffic لـ الـ 3 Pods
+# ============================================================
+apiVersion: v1
+kind: Service
+metadata:
+  name: herfa-web-service
+  labels:
+    app: herfa-web
+spec:
+  type: LoadBalancer
+  selector:
+    app: herfa-web
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80        # المنفذ الخارجي
+      targetPort: 80  # المنفذ جوه الـ Container
